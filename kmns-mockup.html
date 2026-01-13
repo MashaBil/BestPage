@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ГИС КМНС — ТТП/ТХД (ХМАО) — Макет модуля</title>
+    <!-- ВАЖНО: если 3 файла лежат в одной папке, пути должны быть ./ -->
+    <link rel="stylesheet" href="./kmns-mockup.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__title">
+        <div class="topbar__appname">ГИС КМНС</div>
+        <div class="topbar__subtitle">Модуль «Заявления ТТП/ТХД (ХМАО)» — примерный макет и логика процесса</div>
+      </div>
+      <div class="topbar__meta">
+        <div class="pill">
+          <span class="pill__k">SLA</span>
+          <span class="pill__v" id="slaBadge">—</span>
+        </div>
+        <a class="btn btn--ghost" href="./kmns-module-spec.md" target="_blank" rel="noreferrer">Открыть спецификацию</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar__section">
+          <div class="sidebar__label">Этапы процесса</div>
+          <nav class="nav" id="stageNav" aria-label="Этапы процесса">
+            <button class="nav__item is-active" data-stage="registration">
+              <span class="nav__title">Регистрация / рассмотрение</span>
+              <span class="nav__hint">до 30 РД</span>
+            </button>
+            <button class="nav__item" data-stage="survey">
+              <span class="nav__title">Натурное обследование</span>
+              <span class="nav__hint">срок неопр.</span>
+            </button>
+            <button class="nav__item" data-stage="commission">
+              <span class="nav__title">Проведение комиссии</span>
+              <span class="nav__hint">протокол ≤ 5 РД</span>
+            </button>
+            <button class="nav__item" data-stage="approval">
+              <span class="nav__title">Утверждение результатов</span>
+              <span class="nav__hint">≤ 15 РД</span>
+            </button>
+            <button class="nav__item" data-stage="response">
+              <span class="nav__title">Ответ на заявление</span>
+              <span class="nav__hint">выписки/уведомл.</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar__section">
+          <div class="sidebar__label">Быстрые фильтры</div>
+          <div class="chips" id="quickFilters">
+            <button class="chip is-active" data-filter="all">Все</button>
+            <button class="chip" data-filter="mine">Мои</button>
+            <button class="chip" data-filter="sla">Риск SLA</button>
+          </div>
+        </div>
+
+        <div class="sidebar__section sidebar__section--muted">
+          <div class="sidebar__label">Примечание</div>
+          <div class="note">
+            Это интерактивный макет (без бэкенда): действия меняют статусы в демо‑данных и пишут событие в журнал.
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="panel">
+          <div class="panel__head">
+            <div class="panel__title">
+              <span id="listTitle">Заявления</span>
+              <span class="badge" id="stageBadge">Регистрация / рассмотрение</span>
+            </div>
+            <div class="panel__actions">
+              <div class="field field--inline">
+                <label for="q">Поиск</label>
+                <input id="q" type="search" placeholder="№ заявления, ФИО, домохозяйство…" />
+              </div>
+              <div class="field field--inline">
+                <label for="statusFilter">Статус</label>
+                <select id="statusFilter">
+                  <option value="all">Все</option>
+                </select>
+              </div>
+              <button class="btn" id="newDemoBtn" type="button">Создать демо‑заявление</button>
+            </div>
+          </div>
+
+          <div class="panel__body">
+            <div class="tablewrap">
+              <table class="table" aria-label="Список заявлений">
+                <thead>
+                  <tr>
+                    <th>№</th>
+                    <th>Заявитель</th>
+                    <th>Действие</th>
+                    <th>Этап</th>
+                    <th>Статус</th>
+                    <th>SLA</th>
+                    <th class="right">Выбор</th>
+                  </tr>
+                </thead>
+                <tbody id="appsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel__foot">
+            <div class="muted" id="listHint">Выберите заявление, чтобы открыть карточку справа.</div>
+            <div class="bulk" id="bulkBar" hidden>
+              <div class="bulk__left">
+                <span class="bulk__count" id="bulkCount">0</span>
+                <span class="muted">выбрано для комиссии</span>
+              </div>
+              <div class="bulk__actions">
+                <button class="btn btn--secondary" id="bulkSetCommission" type="button">Назначить комиссию</button>
+                <button class="btn btn--ghost" id="bulkClear" type="button">Снять выбор</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel--details" aria-label="Карточка заявления">
+          <div class="panel__head">
+            <div class="panel__title">
+              Карточка заявления
+              <span class="badge badge--soft" id="appStatusBadge">—</span>
+            </div>
+            <div class="panel__actions">
+              <button class="btn btn--ghost" id="copyIdBtn" type="button" disabled>Скопировать №</button>
+            </div>
+          </div>
+
+          <div class="panel__body" id="detailsBody">
+            <div class="empty">
+              Выберите заявление из списка слева.
+              <div class="empty__hint">В макете доступны основные поля, документы и действия по этапам TO‑BE.</div>
+            </div>
+          </div>
+
+          <div class="panel__foot">
+            <div class="events">
+              <div class="events__title">Журнал событий (аудит)</div>
+              <ol class="events__list" id="eventsList"></ol>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="dialog" id="bulkDialog" aria-label="Назначение комиссии">
+      <form method="dialog" class="dialog__card">
+        <div class="dialog__head">
+          <div class="dialog__title">Назначить комиссию выбранным заявкам</div>
+          <button class="btn btn--ghost" value="cancel" aria-label="Закрыть">Закрыть</button>
+        </div>
+        <div class="dialog__body">
+          <div class="grid2">
+            <div class="field">
+              <label for="commissionDate">Дата решения (дата комиссии)</label>
+              <input id="commissionDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="protocolName">Основание решения (наименование протокола)</label>
+              <input id="protocolName" type="text" placeholder="Напр.: Протокол №3 от 15.01.2026" required />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="protocolFile">Файл протокола (имя файла, демо)</label>
+              <input id="protocolFile" type="text" placeholder="protocol_3_15012026.pdf" />
+            </div>
+            <div class="field">
+              <label for="appendixTtpPos">Приложение: положительное решение ТТП (демо)</label>
+              <input id="appendixTtpPos" type="text" placeholder="appendix_ttp_pos.pdf" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="appendixTtpNeg">Приложение: отрицательное решение ТТП (демо)</label>
+              <input id="appendixTtpNeg" type="text" placeholder="appendix_ttp_neg.pdf" />
+            </div>
+            <div class="field">
+              <label for="appendixThdPos">Приложение: положительное решение ТХД (демо)</label>
+              <input id="appendixThdPos" type="text" placeholder="appendix_thd_pos.pdf" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="appendixThdNeg">Приложение: отрицательное решение ТХД (демо)</label>
+            <input id="appendixThdNeg" type="text" placeholder="appendix_thd_neg.pdf" />
+          </div>
+          <div class="note note--warn">
+            По вашему TO‑BE после заполнения протокола и решений по ФЛ это должен быть <b>черновик</b> (статусы ФЛ не меняются до утверждения).
+          </div>
+        </div>
+        <div class="dialog__foot">
+          <button class="btn btn--secondary" value="cancel" type="submit">Отмена</button>
+          <button class="btn" id="bulkApplyBtn" value="apply" type="submit">Сохранить (черновик комиссии)</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./kmns-mockup.js"></script>
+  </body>
+</html>
